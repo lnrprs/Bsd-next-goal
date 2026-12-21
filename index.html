@@ -1,1080 +1,981 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="az">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0d10">
-<title>BSD Next to Score — Beta 2.5</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSD Next Goal — Beta 2.6</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0d10;--panel:#151920;--panel2:#1d242e;--line:#303946;--text:#f4f6f8;--muted:#9ca8b5;--green:#4ade80;--amber:#fbbf24;--red:#fb7185}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:4;background:#101318;border-bottom:1px solid var(--line);padding:16px}
-.brand{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand strong{font-size:20px}.version{font-size:11px;color:var(--green);border:1px solid #27613e;padding:5px 9px;border-radius:99px}
-.sub{color:var(--muted);font-size:12px;margin-top:6px}
-main{max-width:850px;margin:auto;padding:12px 13px 90px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}
-h2{font-size:17px;margin:0 0 12px}label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}
-input,button{font:inherit;width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
-button{background:#166534;border-color:#247a45;font-weight:700;cursor:pointer}button.secondary{background:var(--panel2);border-color:var(--line)}button:disabled{opacity:.55}
-.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
-.status{padding:10px;background:var(--panel2);border-radius:9px;color:var(--muted);font-size:12px;margin-top:10px;overflow-wrap:anywhere}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:var(--panel2);padding:10px;border-radius:10px;min-width:0}.metric strong{display:block;font-size:20px}.metric span{font-size:11px;color:var(--muted)}
-.note{font-size:12px;line-height:1.5;color:var(--muted)}.match{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;margin:10px 0}
-.matchtop{display:flex;justify-content:space-between;gap:8px}.teams{font-weight:700;line-height:1.45}.meta{font-size:12px;color:var(--muted);margin-top:5px}.score{font-size:20px;font-weight:800;white-space:nowrap}
-.probs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.prob{text-align:center;background:var(--panel2);padding:10px 4px;border-radius:9px;min-width:0}.prob b{display:block;font-size:19px}.prob span{font-size:10px;color:var(--muted)}
-.badge{display:inline-block;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:800;background:#29313d;color:var(--muted)}.yes{background:#123c29;color:var(--green)}.no{background:#43202a;color:var(--red)}.wait{background:#493817;color:var(--amber)}
-.kv{display:grid;grid-template-columns:1fr;gap:5px;margin-top:8px}.kv>div{display:flex;justify-content:space-between;gap:12px;padding:7px 8px;background:var(--panel2);border-radius:6px;font-size:11px}.kv span{color:var(--muted);overflow-wrap:anywhere}.kv b{text-align:right;overflow-wrap:anywhere}
-details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;color:var(--green);font-size:12px;font-weight:700}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#090b0e;padding:10px;border-radius:8px;font-size:11px;max-height:280px;overflow:auto}
-footer{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#101318;border-top:1px solid var(--line);padding:10px 8px calc(10px + env(safe-area-inset-bottom));font-size:11px;color:var(--muted)}
+:root {
+  color-scheme: dark;
+  --bg: #0b0d10;
+  --panel: #151920;
+  --box: #1d242e;
+  --green: #4ade80;
+  --muted: #9ca8b5;
+  --line: #303946;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #f4f6f8;
+  font: 15px -apple-system, BlinkMacSystemFont, sans-serif;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #101318;
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.brand strong { font-size: 20px; }
+.version {
+  color: var(--green);
+  border: 1px solid #27613e;
+  border-radius: 30px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 12px 13px 70px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 15px;
+  margin: 12px 0;
+}
+h2 { font-size: 18px; margin: 0 0 14px; }
+h3 { font-size: 16px; margin-top: 24px; }
+.note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+button, select, input {
+  width: 100%;
+  padding: 14px;
+  font: inherit;
+  color: white;
+  background: var(--box);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+button {
+  background: #166534;
+  font-weight: 700;
+  cursor: pointer;
+}
+button.secondary { background: var(--box); }
+button:disabled { opacity: .5; }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; min-width: 0; }
+.status {
+  background: var(--box);
+  padding: 12px;
+  border-radius: 9px;
+  margin-top: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.metrics, .probs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.metric, .prob {
+  background: var(--box);
+  border-radius: 10px;
+  padding: 12px 6px;
+  text-align: center;
+}
+.metric strong, .prob strong {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 5px;
+}
+.metric span, .prob span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.match {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+}
+.match-title { font-size: 16px; font-weight: 700; }
+.green { color: var(--green); }
+.red { color: #fb7185; }
+.amber { color: #fbbf24; }
+.kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--box);
+  padding: 9px 10px;
+  border-radius: 7px;
+  margin: 5px 0;
+  font-size: 13px;
+}
+.kv span { color: var(--muted); }
+.kv b { text-align: right; overflow-wrap: anywhere; }
+details {
+  border-top: 1px solid var(--line);
+  margin-top: 15px;
+  padding-top: 12px;
+}
+summary {
+  color: var(--green);
+  font-weight: 700;
+  cursor: pointer;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 350px;
+  overflow: auto;
+  font-size: 11px;
+}
+.bar {
+  background: #303946;
+  height: 7px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.fill {
+  height: 100%;
+  background: var(--green);
+}
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 20px;
+  font-size: 11px;
+}
 </style>
 </head>
 <body>
 
 <header>
-<div class="brand">
-<strong>BSD / NEXT TO SCORE</strong>
-<span class="version">BETA 2.5</span>
-</div>
-<div class="sub">Official BSD API · Netlify Proxy · Automatic Backtesting</div>
+  <div class="brand">
+    <strong>BSD / NEXT TO SCORE</strong>
+    <span class="version">BETA 2.6</span>
+  </div>
+  <div class="note">
+    Official BSD API · Historical Intelligence
+  </div>
 </header>
 
 <main>
 
 <section class="card">
-<h2>BSD API bağlantısı</h2>
-
-<div class="row">
-<button id="connect">Canlı matçları yüklə</button>
-<button id="stop" class="secondary">Dayandır</button>
-</div>
-
-<div id="status" class="status">
-BSD server proxy-yə qoşulmağa hazırdır.
-</div>
-
-<p class="note">
-API token Netlify serverində saxlanılır.
-Avtomatik yenilənmə: 30 saniyə.
-Bütün BSD oxunuşları göstərilir.
-</p>
+  <h2>BSD API bağlantısı</h2>
+  <div class="row">
+    <button id="connect">Canlı matçları yüklə</button>
+    <button id="stop" class="secondary">Dayandır</button>
+  </div>
+  <div id="status" class="status">Bağlantıya hazırdır.</div>
+  <p class="note">
+    API token Netlify serverində saxlanılır.
+    Avtomatik yenilənmə: 30 saniyə.
+  </p>
 </section>
 
 <section class="metrics">
-
-<div class="metric">
-<strong id="liveCount">—</strong>
-<span>BSD oxunuşu</span>
-</div>
-
-<div class="metric">
-<strong id="callCount">—</strong>
-<span>BSD Call</span>
-</div>
-
-<div class="metric">
-<strong id="updated">—</strong>
-<span>Son yenilənmə</span>
-</div>
-
+  <div class="metric">
+    <strong id="liveCount">—</strong>
+    <span>BSD oxunuşu</span>
+  </div>
+  <div class="metric">
+    <strong id="callCount">—</strong>
+    <span>BSD Call</span>
+  </div>
+  <div class="metric">
+    <strong id="updated">—</strong>
+    <span>Son yenilənmə</span>
+  </div>
 </section>
 
 <section class="card">
-<h2>BSD Next Goal — canlı matçlar</h2>
-
-<p class="note">
-Faizlər birbaşa BSD API-dən götürülür.
-Əlavə ehtimal hesablanmır.
-Sıralama BSD confidence göstəricisinə əsaslanır.
-</p>
-
-<div id="matches">
-<p class="note">Hələ məlumat yoxdur.</p>
-</div>
-
+  <h2>BSD Next Goal — canlı matçlar</h2>
+  <p class="note">
+    Bütün ehtimallar birbaşa BSD API-dən göstərilir.
+    Əlavə proqnoz hesablanmır.
+  </p>
+  <div id="matches">Hələ məlumat yoxdur.</div>
 </section>
 
 <section class="card">
+  <h2>Automatic Backtesting — 90 gün</h2>
 
-<h2>Automatic Backtesting — son 90 gün</h2>
+  <div class="row">
+    <button id="histStart">90 günlük testi başlat</button>
+    <button id="histStop" class="secondary">Dayandır</button>
+  </div>
 
-<p class="note">
-BSD tarixi rəsmi siqnallarının avtomatik testi.
-Bütün arxiv səhifələri yüklənir.
-Arxiv bütün futbol matçlarını əhatə etməyə bilər.
-</p>
+  <br>
 
-<div class="row">
-<button id="histStart">90 günlük testi başlat</button>
-<button id="histStop" class="secondary">Dayandır</button>
-</div>
+  <button id="histExport" class="secondary">
+    JSON ixrac et
+  </button>
 
-<br>
+  <div id="histStatus" class="status">Hazırdır.</div>
 
-<button id="histExport" class="secondary" disabled>
-JSON ixrac et
-</button>
+  <p class="note">Minimum BSD ehtimalı</p>
 
-<div id="histStatus" class="status">
-Hazırdır.
-</div>
+  <select id="threshold">
+    <option value="0">Bütün siqnallar</option>
+    <option value="0.7">70%+</option>
+    <option value="0.75">75%+</option>
+    <option value="0.8">80%+</option>
+    <option value="0.85">85%+</option>
+    <option value="0.9">90%+</option>
+  </select>
 
-<label>Minimum BSD ehtimalı</label>
+  <p class="note">Əvvəlki JSON arxivini aç:</p>
+  <input id="histImport" type="file" accept=".json,application/json">
 
-<select id="histThreshold"
-style="width:100%;background:#202630;color:white;padding:12px;border-radius:10px">
-
-<option value="0">Bütün siqnallar</option>
-<option value="0.7">70% və yuxarı</option>
-<option value="0.75">75% və yuxarı</option>
-<option value="0.8">80% və yuxarı</option>
-<option value="0.85">85% və yuxarı</option>
-<option value="0.9">90% və yuxarı</option>
-
-</select>
-
-<p class="note">
-Əvvəl yüklənmiş JSON faylını da aça bilərsiniz.
-</p>
-
-<input id="histImport"
-type="file"
-accept=".json,application/json">
-
-<div id="histResults"></div>
-
+  <div id="histResults"></div>
 </section>
 
 <section class="card">
-
-<h2>Texniki jurnal</h2>
-
-<div id="log" class="note">
-Sorğu qeydləri burada görünəcək.
-</div>
-
-<details>
-<summary>Son BSD API cavabı — xam JSON</summary>
-<pre id="raw">—</pre>
-</details>
-
+  <h2>Probability Intelligence</h2>
+  <div id="probabilityAnalysis">Arxiv yüklənməyib.</div>
 </section>
 
 <section class="card">
+  <h2>Calibration Engine</h2>
+  <div id="calibration">Arxiv yüklənməyib.</div>
+</section>
 
-<h2>Məlumat və təhlükəsizlik</h2>
+<section class="card">
+  <h2>League Intelligence</h2>
+  <p class="note">
+    Liqalar üzrə tarixi nəticələr.
+    Kiçik nümunələr ayrıca göstərilir.
+  </p>
+  <div id="leagueAnalysis">Arxiv yüklənməyib.</div>
+</section>
 
-<p class="note">
-Bu panel BSD-nin rəsmi Next to Score
-modelinin nəticələrini göstərir.
-Confidence ayrıca BSD göstəricisidir.
-Mövcud olmayan ehtimallar hesablanmır.
-API tokenini heç kimlə paylaşma.
-</p>
+<section class="card">
+  <h2>Minute Intelligence</h2>
+  <div id="minuteAnalysis">Arxiv yüklənməyib.</div>
+</section>
 
+<section class="card">
+  <h2>Monthly Performance</h2>
+  <div id="monthlyAnalysis">Arxiv yüklənməyib.</div>
+</section>
+
+<section class="card">
+  <h2>Home / Away / No Goal</h2>
+  <div id="sideAnalysis">Arxiv yüklənməyib.</div>
+</section>
+
+<section class="card">
+  <h2>First Signal Test</h2>
+  <p class="note">
+    Hər matçın yalnız ilk arxiv siqnalı qiymətləndirilir.
+  </p>
+  <div id="firstSignal">Arxiv yüklənməyib.</div>
+</section>
+
+<section class="card">
+  <h2>Signal Validation Engine</h2>
+  <div id="validation">Arxiv yüklənməyib.</div>
+</section>
+
+<section class="card">
+  <h2>Forward Test</h2>
+  <button id="forwardStart">Yeni test dövrünü başlat</button>
+  <div id="forwardResult" class="status"></div>
+  <p class="note">
+    Başlanğıc vaxtı brauzerdə saxlanılır.
+    Arxiv yenidən yüklənəndə yeni siqnallar ayrılır.
+    Bu, 24 saatlıq server monitorinqi deyil.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Texniki jurnal</h2>
+  <div id="log" class="note">Hazırdır.</div>
+  <details>
+    <summary>Son BSD API cavabı — xam JSON</summary>
+    <pre id="raw">—</pre>
+  </details>
+</section>
+
+<section class="card">
+  <h2>Məlumatın etibarlılığı</h2>
+  <p class="note">
+    Tarixi nəticələr BSD hit/miss qeydlərinə əsaslanır.
+    Qol hadisələri ilə müstəqil təsdiqlənməyib.
+    Tarixi dəqiqlik gələcək nəticəyə zəmanət vermir.
+    Əmsallar olmadığından ROI hesablanmır.
+  </p>
 </section>
 
 </main>
 
-<footer>
-BSD Official API · Beta 2.5 · 90 Days Backtesting
-</footer>
+<footer>BSD Official API · Beta 2.6</footer>
 
 <script>
-'use strict';
+"use strict";
 
-const PROXY='/api/bsd-next-goal';
+const LIVE_API = "/api/bsd-next-goal";
+const HISTORY_API = "/api/bsd-next-goal-calls";
 
-let pollTimer=null;
-let busy=false;
-let lastPayload=null;
+const el = id => document.getElementById(id);
 
-const el=id=>document.getElementById(id);
+let timer = null;
+let liveBusy = false;
+let liveActive = false;
+let history = [];
+let historyRunning = false;
+let historyStop = false;
+let historyComplete = false;
+let historyFrom = "";
 
-function setStatus(t){
-el('status').textContent=t;
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
 }
 
-function log(t){
-el('log').textContent=
-new Date().toLocaleTimeString()+' — '+t;
+function validProbability(p) {
+  return typeof p === "number" &&
+    Number.isFinite(p) && p >= 0 && p <= 1;
 }
 
-function esc(v){
-return String(v??'').replace(
-/[&<>"']/g,
-c=>({
-'&':'&amp;',
-'<':'&lt;',
-'>':'&gt;',
-'"':'&quot;',
-"'":'&#39;'
-}[c])
-);
+function pct(p) {
+  return validProbability(p)
+    ? (p * 100).toFixed(2) + "%"
+    : "—";
 }
 
-function val(v){
-return v===null||v===undefined
-?'Məlumat yoxdur'
-:String(v);
+function fmt(p) {
+  return p == null ? "—" : p.toFixed(2) + "%";
 }
 
-function pct(v){
-
-if(v===null||v===undefined||v==='')
-return 'Məlumat yoxdur';
-
-const n=Number(v);
-
-if(!Number.isFinite(n))
-return esc(v);
-
-const p=(n>=0&&n<=1)?n*100:n;
-
-return `${Number.isInteger(p)?p:p.toFixed(1)}%`;
-
+function kv(name, value) {
+  return `<div class="kv">
+    <span>${esc(name)}</span>
+    <b>${esc(value)}</b>
+  </div>`;
 }
 
-function listFromPayload(data){
-
-if(Array.isArray(data))
-return data;
-
-for(const k of ['results','data','items','matches']){
-
-if(Array.isArray(data?.[k]))
-return data[k];
-
+function log(text) {
+  el("log").textContent =
+    new Date().toLocaleTimeString() + " — " + text;
 }
 
-return [];
+async function request(url) {
+  const response = await fetch(url, {
+    cache: "no-store",
+    headers: { Accept: "application/json" }
+  });
 
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(
+      "HTTP " + response.status + " — " + text.slice(0, 250)
+    );
+  }
+
+  const data = await response.json();
+
+  if (data.error || !Array.isArray(data.results)) {
+    throw new Error("BSD cavab formatı və ya API xətası.");
+  }
+
+  return data;
 }
 
-function team(ev,side){
+function renderLive(data) {
+  const rows = [...data.results].sort(
+    (a, b) => (b.confidence ?? 0) - (a.confidence ?? 0)
+  );
 
-return ev?.[side+'_team']
-||ev?.[side+'_team_name']
-||ev?.[side+'_name']
-||'Məlum deyil';
+  el("liveCount").textContent = rows.length;
 
+  el("callCount").textContent =
+    rows.filter(r => r.is_call === true).length;
+
+  el("updated").textContent =
+    new Date().toLocaleTimeString();
+
+  if (!rows.length) {
+    el("matches").textContent =
+      "BSD hazırda nəticə qaytarmadı.";
+    return;
+  }
+
+  el("matches").innerHTML = rows.map((r, i) => {
+    const e = r.event || {};
+    const p = r.probabilities || {};
+    const s = r.score || {};
+
+    return `
+    <article class="match">
+      <div class="match-title">
+        ${i + 1}. ${esc(e.home_team ?? "—")}
+        — ${esc(e.away_team ?? "—")}
+      </div>
+
+      <p class="note">
+        ${esc(e.league_name ?? "—")}
+        · ${esc(r.minute ?? e.minute ?? "—")}′
+        · ${esc(e.status ?? "—")}
+      </p>
+
+      ${kv("Hesab", (s.home ?? "—") + " : " + (s.away ?? "—"))}
+
+      <p class="${r.is_call === true ? "green" : "amber"}">
+        BSD CALL:
+        ${r.is_call === true ? "TRUE" :
+          r.is_call === false ? "FALSE" : "—"}
+      </p>
+
+      <div class="probs">
+        <div class="prob">
+          <strong>${pct(p.home)}</strong>
+          <span>Ev sahibi</span>
+        </div>
+        <div class="prob">
+          <strong>${pct(p.away)}</strong>
+          <span>Qonaq</span>
+        </div>
+        <div class="prob">
+          <strong>${pct(p.no_goal)}</strong>
+          <span>No Goal</span>
+        </div>
+      </div>
+
+      ${kv("BSD Confidence", pct(r.confidence))}
+      ${kv("BSD Leader", r.leader ?? "—")}
+      ${kv("Call threshold", pct(r.call_threshold))}
+      ${kv("Call paused", r.call_paused ?? "—")}
+      ${kv("Generated at", r.generated_at ?? "—")}
+      ${kv("Matç ID", e.id ?? r.event_id ?? "—")}
+
+      <details>
+        <summary>BSD Evidence</summary>
+        <pre>${esc(JSON.stringify(r.evidence ?? null, null, 2))}</pre>
+      </details>
+
+      <details>
+        <summary>Tam BSD JSON</summary>
+        <pre>${esc(JSON.stringify(r, null, 2))}</pre>
+      </details>
+    </article>`;
+  }).join("");
 }
 
-function eventMinute(r){
+async function refreshLive() {
+  if (liveBusy || !liveActive) return;
+  liveBusy = true;
 
-return r?.minute??r?.event?.minute??'—';
+  try {
+    const data = await request(LIVE_API);
+    if (!liveActive) return;
 
+    renderLive(data);
+
+    el("raw").textContent =
+      JSON.stringify(data, null, 2);
+
+    el("status").textContent =
+      "BSD API bağlantısı uğurludur. " +
+      data.results.length + " oxunuş alındı.";
+
+    log("BSD canlı məlumatları yeniləndi.");
+  } catch (e) {
+    el("status").textContent = "BSD API xətası: " + e.message;
+    log(e.message);
+  } finally {
+    liveBusy = false;
+  }
 }
 
-function scoreText(r){
-
-const s=r?.score||{};
-
-return `${s.home??'—'} : ${s.away??'—'}`;
-
-}
-
-function kv(obj){
-
-if(!obj||typeof obj!=='object')
-return '<p class="note">BSD məlumatı yoxdur.</p>';
-
-const entries=Object.entries(obj);
-
-if(!entries.length)
-return '<p class="note">Boş məlumat.</p>';
-
-return `<div class="kv">${
-entries.map(([k,v])=>
-`<div>
-<span>${esc(k)}</span>
-<b>${esc(
-v===null?'null':
-typeof v==='object'
-?JSON.stringify(v):String(v)
-)}</b>
-</div>`
-).join('')
-}</div>`;
-
-}
-
-function render(payload){
-
-const rows=listFromPayload(payload);
-
-rows.sort(
-(a,b)=>
-(Number(b.confidence)||0)-
-(Number(a.confidence)||0)
-);
-
-el('liveCount').textContent=rows.length;
-
-el('callCount').textContent=
-rows.filter(r=>r.is_call===true).length;
-
-el('updated').textContent=
-new Date().toLocaleTimeString();
-
-if(!rows.length){
-
-el('matches').innerHTML=
-'<p class="note">BSD hazırda nəticə qaytarmadı.</p>';
-
-return;
-
-}
-
-el('matches').innerHTML=rows.map((r,i)=>{
-
-const ev=r.event||{};
-const p=r.probabilities||{};
-const evId=ev.id??r.event_id??'—';
-
-const call=r.is_call===true
-?'<span class="badge yes">BSD CALL: TRUE</span>'
-:r.is_call===false
-?'<span class="badge no">BSD CALL: FALSE</span>'
-:'<span class="badge wait">CALL məlumatı yoxdur</span>';
-
-const paused=r.call_paused===true
-?'<span class="badge wait">CALL PAUSED</span>'
-:'';
-
-const leader=r.leader??'Məlumat yoxdur';
-
-const confidence=pct(r.confidence);
-
-return `
-
-<article class="match">
-
-<div class="matchtop">
-
-<div>
-
-<div class="teams">
-${i+1}. ${esc(team(ev,'home'))}
-—
-${esc(team(ev,'away'))}
-</div>
-
-<div class="meta">
-${esc(ev.league_name??'Liqa məlum deyil')}
-· ${esc(val(ev.status))}
-· ${esc(val(eventMinute(r)))}′
-· ID ${esc(evId)}
-</div>
-
-</div>
-
-<div class="score">
-${esc(scoreText(r))}
-</div>
-
-</div>
-
-<div style="margin-top:9px">
-${call} ${paused}
-</div>
-
-<div class="probs">
-
-<div class="prob">
-<b>${esc(pct(p.home))}</b>
-<span>Ev sahibi · Next Goal</span>
-</div>
-
-<div class="prob">
-<b>${esc(pct(p.away))}</b>
-<span>Qonaq · Next Goal</span>
-</div>
-
-<div class="prob">
-<b>${esc(pct(p.no_goal))}</b>
-<span>No Goal</span>
-</div>
-
-</div>
-
-<div class="kv">
-
-<div>
-<span>BSD confidence</span>
-<b>${esc(confidence)}</b>
-</div>
-
-<div>
-<span>BSD leader</span>
-<b>${esc(val(leader))}</b>
-</div>
-
-<div>
-<span>Call threshold</span>
-<b>${esc(pct(r.call_threshold))}</b>
-</div>
-
-<div>
-<span>Minutes since goal</span>
-<b>${esc(val(r.minutes_since_goal))}</b>
-</div>
-
-<div>
-<span>Generated at UTC</span>
-<b>${esc(val(r.generated_at))}</b>
-</div>
-
-</div>
-
-<details>
-<summary>BSD evidence</summary>
-${kv(r.evidence)}
-</details>
-
-<details>
-<summary>BSD track record</summary>
-${kv(r.track_record)}
-</details>
-
-<details>
-<summary>Matçın tam BSD JSON məlumatı</summary>
-<pre>${esc(JSON.stringify(r,null,2))}</pre>
-</details>
-
-</article>
-
-`;
-
-}).join('');
-
-}
-
-async function fetchOfficial(){
-
-const response=await fetch(PROXY,{
-
-method:'GET',
-
-headers:{
-'Accept':'application/json',
-'Cache-Control':'no-store'
-}
-
-});
-
-if(!response.ok){
-
-let body='';
-
-try{
-body=await response.text();
-}catch{}
-
-throw new Error(
-`Proxy HTTP ${response.status} — ${body.slice(0,350)}`
-);
-
-}
-
-const data=await response.json();
-
-if(data?.error||!Array.isArray(data?.results))
-throw Error('BSD cavab formatı və ya API xətası');
-
-return data;
-
-}
-
-async function refresh(){
-
-if(busy)return;
-
-busy=true;
-
-try{
-
-const data=await fetchOfficial();
-
-lastPayload=data;
-
-el('raw').textContent=
-JSON.stringify(data,null,2);
-
-render(data);
-
-const rows=listFromPayload(data);
-
-setStatus(
-`BSD API bağlantısı uğurludur. ${rows.length} oxunuş alındı.`
-);
-
-log(
-`${rows.length} BSD Next Goal oxunuşu alındı.`
-);
-
-}catch(e){
-
-const msg=String(e?.message||e);
-
-setStatus('BSD API xətası: '+msg);
-
-log('XƏTA: '+msg);
-
-}finally{
-
-busy=false;
-
-}
-
-}
-
-el('connect').addEventListener('click',async()=>{
-
-if(pollTimer)
-clearInterval(pollTimer);
-
-el('connect').disabled=true;
-
-await refresh();
-
-el('connect').disabled=false;
-
-pollTimer=setInterval(refresh,30000);
-
-});
-
-el('stop').addEventListener('click',()=>{
-
-if(pollTimer)
-clearInterval(pollTimer);
-
-pollTimer=null;
-
-lastPayload=null;
-
-setStatus('Avtomatik yenilənmə dayandırıldı.');
-
-log('Dayandırıldı.');
-
-});
-
-
-/* ================================
-   BETA 2.5 BACKTESTING ENGINE
-================================ */
-
-let history=[];
-
-let historyRunning=false;
-
-let historyStop=false;
-
-let historyComplete=false;
-
-let historyFrom='';
-
-
-function summarize(rows){
-
-const seen=new Set();
-
-const ids=new Set();
-
-const valid=[];
-
-let missing=0;
-
-let duplicates=0;
-
-let anomalies=0;
-
-for(const r of rows){
-
-const key=r.id==null
-?JSON.stringify(r)
-:String(r.id);
-
-if(seen.has(key)){
-
-duplicates++;
-
-continue;
-
-}
-
-seen.add(key);
-
-if(r.event?.id!=null)
-ids.add(r.event.id);
-
-if(
-!['hit','miss'].includes(r.outcome)
-||
-typeof r.probability!=='number'
-||
-r.probability<0
-||
-r.probability>1
-){
-
-missing++;
-
-continue;
-
-}
-
-if(
-typeof r.minute==='number'
-&&
-typeof r.resolved_minute==='number'
-&&
-r.resolved_minute<r.minute
-){
-
-anomalies++;
-
-}
-
-valid.push(r);
-
-}
-
-return {
-valid,
-ids,
-missing,
-duplicates,
-anomalies
+el("connect").onclick = () => {
+  clearInterval(timer);
+  liveActive = true;
+  refreshLive();
+  timer = setInterval(refreshLive, 30000);
 };
 
-}
-
-
-function metrics(rows){
-
-const n=rows.length;
-
-const w=rows.filter(
-r=>r.outcome==='hit'
-).length;
-
-return {
-
-n,
-
-w,
-
-l:n-w,
-
-acc:n?100*w/n:null,
-
-p:n?
-100*rows.reduce(
-(a,r)=>a+r.probability,0
-)/n:null,
-
-brier:n?
-rows.reduce(
-(a,r)=>
-a+(r.probability-Number(r.outcome==='hit'))**2,
-0
-)/n:null
-
+el("stop").onclick = () => {
+  liveActive = false;
+  clearInterval(timer);
+  timer = null;
+  el("status").textContent = "Yenilənmə dayandırıldı.";
 };
 
+function summarize(rows) {
+  const seen = new Set();
+  const ids = new Set();
+  const valid = [];
+
+  let duplicates = 0;
+  let missing = 0;
+
+  for (const r of rows) {
+    if (!r || typeof r !== "object") {
+      missing++;
+      continue;
+    }
+
+    const key = r.id == null
+      ? JSON.stringify(r)
+      : String(r.id);
+
+    if (seen.has(key)) {
+      duplicates++;
+      continue;
+    }
+
+    seen.add(key);
+
+    if (r.event?.id != null) {
+      ids.add(r.event.id);
+    }
+
+    if (
+      !["hit", "miss"].includes(r.outcome) ||
+      !validProbability(r.probability)
+    ) {
+      missing++;
+      continue;
+    }
+
+    valid.push(r);
+  }
+
+  return { valid, ids, duplicates, missing };
 }
 
+function metrics(rows) {
+  const n = rows.length;
+  const w = rows.filter(r => r.outcome === "hit").length;
+  const l = n - w;
 
-function historicalSummary(){
+  return {
+    n, w, l,
+    accuracy: n ? w / n * 100 : null,
+    average: n
+      ? rows.reduce((a, r) => a + r.probability, 0) / n * 100
+      : null,
+    brier: n
+      ? rows.reduce(
+          (a, r) => a +
+          (r.probability - Number(r.outcome === "hit")) ** 2,
+          0
+        ) / n
+      : null
+  };
+}
 
-const {
-valid,
-ids,
-missing,
-duplicates,
-anomalies
-}=summarize(history);
+function metricBlock(name, rows) {
+  const m = metrics(rows);
 
-const threshold=
-Number(el('histThreshold').value);
+  return `
+    ${kv(name + " · " + m.n + " siqnal", fmt(m.accuracy))}
+    ${kv("Düzgün / səhv", m.w + " / " + m.l)}
+    ${kv("Orta BSD ehtimalı", fmt(m.average))}
+    <div class="bar">
+      <div class="fill"
+        style="width:${m.accuracy ?? 0}%">
+      </div>
+    </div>
+  `;
+}
 
-const rows=valid.filter(
-r=>r.probability>=threshold
-);
+function groupBy(rows, getKey) {
+  const map = new Map();
 
-const m=metrics(rows);
+  for (const r of rows) {
+    const key = getKey(r);
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(r);
+  }
 
-const f=v=>v==null
-?'—'
-:v.toFixed(2)+'%';
+  return [...map.entries()];
+}
 
-const kvs=Object.entries({
+function historicalSummary() {
+  const { valid, ids, duplicates, missing } =
+    summarize(history);
 
-'Arxiv qeydləri':history.length,
+  const threshold = Number(el("threshold").value);
 
-'Unikal matç sayı':ids.size,
+  const selected = valid.filter(
+    r => r.probability >= threshold
+  );
 
-'Təkrar qeydlər':duplicates,
+  const m = metrics(selected);
 
-'Qiymətləndirilən proqnozlar':m.n,
+  el("histResults").innerHTML =
+    kv("Arxiv qeydləri", history.length) +
+    kv("Unikal matç sayı", ids.size) +
+    kv("Təkrar qeydlər", duplicates) +
+    kv("Qiymətləndirilən proqnozlar", m.n) +
+    kv("Düzgün proqnoz", m.w) +
+    kv("Səhv proqnoz", m.l) +
+    kv("Qiymətləndirilməyən", missing) +
+    kv("Accuracy", fmt(m.accuracy)) +
+    kv("Orta BSD ehtimalı", fmt(m.average)) +
+    kv("Brier Score (0–1)",
+      m.brier == null ? "—" : m.brier.toFixed(4)) +
+    kv("Arxiv statusu",
+      historyComplete ? "Tamamlandı" : "Qismən");
 
-'Düzgün proqnoz':m.w,
+  el("probabilityAnalysis").innerHTML =
+    [.70, .75, .80, .85, .90].map(p =>
+      metricBlock(
+        Math.round(p * 100) + "%+",
+        valid.filter(r => r.probability >= p)
+      )
+    ).join("");
 
-'Səhv proqnoz':m.l,
+  const bins = [
+    [0, .70],
+    [.70, .75],
+    [.75, .80],
+    [.80, .85],
+    [.85, .90],
+    [.90, 1.000001]
+  ];
 
-'Qiymətləndirilməyən':missing,
+  el("calibration").innerHTML = bins.map(([lo, hi]) =>
+    metricBlock(
+      Math.round(lo * 100) + "–" +
+      Math.min(100, Math.round(hi * 100)) + "%",
+      valid.filter(r =>
+        r.probability >= lo && r.probability < hi
+      )
+    )
+  ).join("");
 
-'Dəqiqə uyğunsuzluğu':anomalies,
+  const leagues = groupBy(
+    selected,
+    r => r.event?.league_name ?? "Naməlum"
+  );
 
-'Accuracy':f(m.acc),
+  const largeLeagues = leagues
+    .filter(([, a]) => a.length >= 30)
+    .sort((a, b) =>
+      metrics(b[1]).accuracy - metrics(a[1]).accuracy
+    );
 
-'Orta BSD ehtimalı':f(m.p),
+  const smallLeagues = leagues
+    .filter(([, a]) => a.length < 30)
+    .sort((a, b) => b[1].length - a[1].length);
 
-'Brier Score (0–1)':
-m.brier==null
-?'—'
-:m.brier.toFixed(4)
+  el("leagueAnalysis").innerHTML =
+    '<p class="note">Minimum 30 siqnal:</p>' +
+    (largeLeagues.map(([name, a]) =>
+      metricBlock(name, a)
+    ).join("") || "Kifayət qədər məlumat yoxdur.") +
+    `<details>
+      <summary>30-dan az siqnal olan liqalar</summary>
+      ${smallLeagues.map(([name, a]) =>
+        metricBlock(name, a)
+      ).join("")}
+    </details>`;
 
-});
+  const minutes = [
+    [0, 15],
+    [16, 30],
+    [31, 45],
+    [46, 60],
+    [61, 75],
+    [76, 150]
+  ];
 
+  el("minuteAnalysis").innerHTML =
+    minutes.map(([lo, hi]) =>
+      metricBlock(
+        lo + "–" + hi + " dəqiqə",
+        selected.filter(r =>
+          typeof r.minute === "number" &&
+          r.minute >= lo && r.minute <= hi
+        )
+      )
+    ).join("");
 
-const line=(name,rr)=>{
+  el("monthlyAnalysis").innerHTML =
+    groupBy(selected, r =>
+      typeof r.called_at === "string"
+        ? r.called_at.slice(0, 7)
+        : "Naməlum"
+    ).sort((a, b) => a[0].localeCompare(b[0]))
+     .map(([name, a]) => metricBlock(name, a))
+     .join("");
 
-const x=metrics(rr);
+  el("sideAnalysis").innerHTML =
+    ["home", "away", "no_goal", "none"].map(side =>
+      metricBlock(
+        side,
+        selected.filter(r => r.side === side)
+      )
+    ).join("");
 
-return `
+  const first = groupBy(
+    valid.filter(r =>
+      r.event?.id != null &&
+      Number.isFinite(Date.parse(r.called_at))
+    ),
+    r => r.event.id
+  ).map(([, a]) =>
+    [...a].sort((x, y) =>
+      Date.parse(x.called_at) - Date.parse(y.called_at)
+    )[0]
+  );
 
-<div class="kv">
+  el("firstSignal").innerHTML =
+    metricBlock("Bütün ilk siqnallar", first) +
+    metricBlock(
+      "Filtrə uyğun ilk siqnallar",
+      first.filter(r => r.probability >= threshold)
+    );
 
-<div>
-<span>${esc(name)} · ${x.n} siqnal</span>
-<b>${f(x.acc)}</b>
-</div>
+  const invalidTime = r =>
+    typeof r.minute === "number" &&
+    typeof r.resolved_minute === "number" &&
+    r.resolved_minute < r.minute;
 
-<div>
-<span>Düzgün / səhv · orta ehtimal</span>
-<b>${x.w} / ${x.l} · ${f(x.p)}</b>
-</div>
+  const before = valid.filter(invalidTime);
 
-</div>
+  const same = valid.filter(r =>
+    typeof r.minute === "number" &&
+    r.resolved_minute === r.minute
+  );
 
-`;
+  const missingMinute = valid.filter(r =>
+    r.resolved_minute == null
+  );
 
+  const clean = selected.filter(r => !invalidTime(r));
+
+  el("validation").innerHTML =
+    kv("Təkrar qeydlər", duplicates) +
+    kv("Qiymətləndirilməyən", missing) +
+    kv("Nəticə proqnozdan əvvəl", before.length) +
+    kv("Eyni dəqiqədə nəticə", same.length) +
+    kv("Nəticə dəqiqəsi yoxdur", missingMinute.length) +
+    metricBlock("Vaxt uyğunsuzluğu çıxarıldıqda", clean) +
+    `<p class="note">
+      Eyni dəqiqə avtomatik səhv sayılmır.
+      Bu yoxlama müstəqil qol təsdiqi deyil.
+    </p>`;
+
+  renderForward();
+}
+
+el("threshold").onchange = historicalSummary;
+
+el("histStart").onclick = async () => {
+  if (historyRunning) return;
+
+  historyRunning = true;
+  historyStop = false;
+  historyComplete = false;
+  history = [];
+
+  el("histStart").disabled = true;
+
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() - 90);
+
+  historyFrom = date.toISOString().slice(0, 10);
+
+  let offset = 0;
+  const visited = new Set();
+
+  try {
+    while (!historyStop) {
+      const url =
+        HISTORY_API +
+        "?date_from=" + encodeURIComponent(historyFrom) +
+        "&limit=200&offset=" + offset;
+
+      const data = await request(url);
+      const rows = data.results;
+
+      const signature = JSON.stringify(rows);
+
+      if (rows.length && visited.has(signature)) {
+        throw new Error("BSD eyni səhifəni qaytardı.");
+      }
+
+      visited.add(signature);
+      history.push(...rows);
+
+      el("histStatus").textContent =
+        history.length + " arxiv qeydi yükləndi.";
+
+      historicalSummary();
+
+      if (
+        rows.length === 0 ||
+        data.next === null ||
+        (
+          typeof data.count === "number" &&
+          history.length >= data.count
+        )
+      ) {
+        historyComplete = true;
+        break;
+      }
+
+      offset += rows.length;
+
+      await new Promise(resolve =>
+        setTimeout(resolve, 350)
+      );
+    }
+
+    el("histStatus").textContent =
+      (historyComplete
+        ? "Arxiv tamamlandı: "
+        : "Dayandırıldı, qismən arxiv: ") +
+      history.length + " qeyd";
+
+  } catch (e) {
+    el("histStatus").textContent =
+      "Qismən arxiv / xəta: " + e.message;
+
+  } finally {
+    historyRunning = false;
+    el("histStart").disabled = false;
+    historicalSummary();
+  }
 };
 
-
-const leagues=new Map();
-
-for(const r of rows){
-
-const k=r.event?.league_name??'Naməlum';
-
-if(!leagues.has(k))
-leagues.set(k,[]);
-
-leagues.get(k).push(r);
-
-}
-
-
-el('histResults').innerHTML=
-
-'<div class="kv">'
-
-+
-
-kvs.map(([k,v])=>
-
-`<div>
-<span>${esc(k)}</span>
-<b>${esc(v)}</b>
-</div>`
-
-).join('')
-
-+
-
-'</div>'
-
-+
-
-'<p class="note">BSD hit/miss nəticələri müstəqil təsdiqlənməyib. Dəqiqə uyğunsuzluqları əsas nəticəyə daxildir. Əmsallar olmadığından ROI hesablanmır.</p>'
-
-+
-
-'<h3>Kalibrasiya — bütün arxiv</h3>'
-
-+
-
-[0,.7,.75,.8,.85,.9].map((lo,i)=>{
-
-const hi=[
-.7,.75,.8,.85,.9,1.00001
-][i];
-
-return line(
-
-`${Math.round(lo*100)}–${Math.min(100,Math.round(hi*100))}%`,
-
-valid.filter(
-r=>r.probability>=lo
-&&r.probability<hi
-)
-
-);
-
-}).join('')
-
-+
-
-'<h3>Ev sahibi / Qonaq / No Goal</h3>'
-
-+
-
-['home','away','no_goal','none'].map(
-
-k=>line(
-k,
-rows.filter(r=>r.side===k)
-)
-
-).join('')
-
-+
-
-'<details><summary>Liqalar üzrə statistika</summary>'
-
-+
-
-[...leagues].sort(
-
-(a,b)=>b[1].length-a[1].length
-
-).map(
-
-([k,v])=>line(k,v)
-
-).join('')
-
-+
-
-'</details>';
-
-
-el('histExport').disabled=!history.length;
-
-}
-
-
-el('histThreshold').onchange=historicalSummary;
-
-
-el('histImport').onchange=async e=>{
-
-if(historyRunning)return;
-
-try{
-
-const d=JSON.parse(
-await e.target.files[0].text()
-);
-
-if(!Array.isArray(d.results))
-throw Error('results yoxdur');
-
-history=d.results;
-
-historyFrom=d.date_from??'';
-
-historyComplete=d.complete===true;
-
-historicalSummary();
-
-el('histStatus').textContent=
-'JSON idxal edildi: '+history.length+' qeyd';
-
-}catch(err){
-
-el('histStatus').textContent=
-'JSON xətası: '+err.message;
-
-}
-
+el("histStop").onclick = () => {
+  historyStop = true;
 };
 
+el("histExport").onclick = () => {
+  if (!history.length) return;
 
-el('histStop').onclick=()=>{
+  const payload = {
+    version: "2.6",
+    date_from: historyFrom,
+    complete: historyComplete,
+    exported_at: new Date().toISOString(),
+    results: history
+  };
 
-historyStop=true;
+  const blob = new Blob(
+    [JSON.stringify(payload, null, 2)],
+    { type: "application/json" }
+  );
 
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "BSD_Beta_2_6_History.json";
+  a.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
+el("histImport").onchange = async event => {
+  if (historyRunning) return;
 
-el('histStart').onclick=async()=>{
+  try {
+    const file = event.target.files[0];
+    if (!file) return;
 
-if(historyRunning)return;
+    const data = JSON.parse(await file.text());
 
-historyRunning=true;
+    if (!Array.isArray(data.results)) {
+      throw new Error("results sahəsi yoxdur.");
+    }
 
-historyStop=false;
+    history = data.results;
+    historyFrom = data.date_from ?? "";
+    historyComplete = data.complete === true;
 
-historyComplete=false;
+    el("histStatus").textContent =
+      "JSON idxal edildi: " + history.length + " qeyd";
 
-history=[];
+    historicalSummary();
 
-el('histStart').disabled=true;
-
-const d=new Date();
-
-d.setUTCDate(d.getUTCDate()-90);
-
-historyFrom=d.toISOString().slice(0,10);
-
-let offset=0;
-
-const visited=new Set();
-
-try{
-
-while(!historyStop){
-
-const u=
-'/api/bsd-next-goal-calls?date_from='
-+historyFrom
-+'&limit=200&offset='
-+offset;
-
-const res=await fetch(u,{
-
-cache:'no-store'
-
-});
-
-if(!res.ok)
-throw Error('HTTP '+res.status);
-
-const data=await res.json();
-
-if(!Array.isArray(data.results))
-throw Error('BSD arxiv formatı təsdiqlənmədi');
-
-const rows=data.results;
-
-const signature=JSON.stringify(rows);
-
-if(visited.has(signature)&&rows.length)
-throw Error('BSD eyni səhifəni qaytardı');
-
-visited.add(signature);
-
-history.push(...rows);
-
-historicalSummary();
-
-el('histStatus').textContent=
-
-history.length
-+' qeyd alındı · '
-+historyFrom;
-
-if(
-
-!rows.length
-
-||
-
-data.next===null
-
-||
-
-(
-typeof data.count==='number'
-&&
-history.length>=data.count
-)
-
-){
-
-historyComplete=true;
-
-break;
-
-}
-
-offset+=rows.length;
-
-await new Promise(
-r=>setTimeout(r,350)
-);
-
-}
-
-el('histStatus').textContent=
-
-(
-historyComplete
-?'Arxiv tamamlandı: '
-:'Dayandırıldı, qismən: '
-)
-
-+history.length+' qeyd';
-
-}catch(e){
-
-el('histStatus').textContent=
-
-'Qismən nəticə / xəta: '+e.message;
-
-}finally{
-
-historyRunning=false;
-
-el('histStart').disabled=false;
-
-historicalSummary();
-
-}
-
+  } catch (e) {
+    el("histStatus").textContent =
+      "JSON xətası: " + e.message;
+  }
 };
 
+let forwardStart = null;
 
-el('histExport').onclick=()=>{
+try {
+  forwardStart = localStorage.getItem("bsd26start");
+} catch {}
 
-const blob=new Blob(
+function renderForward() {
+  if (!forwardStart) {
+    el("forwardResult").textContent =
+      "Forward Test hələ başladılmayıb.";
+    return;
+  }
 
-[JSON.stringify({
+  const { valid } = summarize(history);
 
-date_from:historyFrom,
+  const rows = valid.filter(r =>
+    Number.isFinite(Date.parse(r.called_at)) &&
+    Date.parse(r.called_at) >= Date.parse(forwardStart)
+  );
 
-complete:historyComplete,
+  el("forwardResult").innerHTML =
+    kv("Başlanğıc", forwardStart) +
+    metricBlock("Yeni nəticələnmiş BSD siqnalları", rows) +
+    [.70, .75, .80, .85, .90].map(p =>
+      metricBlock(
+        Math.round(p * 100) + "%+",
+        rows.filter(r => r.probability >= p)
+      )
+    ).join("");
+}
 
-results:history
+el("forwardStart").onclick = () => {
+  if (forwardStart) {
+    renderForward();
+    return;
+  }
 
-},null,2)],
+  forwardStart = new Date().toISOString();
 
-{type:'application/json'}
+  try {
+    localStorage.setItem("bsd26start", forwardStart);
+  } catch {
+    log("Forward Test vaxtı daimi yaddaşda saxlanılmadı.");
+  }
 
-);
-
-const url=URL.createObjectURL(blob);
-
-const a=document.createElement('a');
-
-a.href=url;
-
-a.download='BSD_history_90_days.json';
-
-a.click();
-
-setTimeout(
-
-()=>URL.revokeObjectURL(url),
-
-1000
-
-);
-
+  renderForward();
 };
+
+renderForward();
 
 </script>
 </body>
