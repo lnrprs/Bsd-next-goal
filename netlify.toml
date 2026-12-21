@@ -3,8 +3,4 @@
 
 [functions]
   directory = "netlify/functions"
-
-[[redirects]]
-  from = "/api/bsd-next-goal"
-  to = "/.netlify/functions/bsd-next-goal"
-  status = 200
+  node_bundler = "esbuild"
